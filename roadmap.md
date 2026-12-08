@@ -1,0 +1,14 @@
+# Criterios de aceptación
+- [x] Validaciones compartidas de registro e inicio de sesión y pruebas.
+- [x] Cuentas y perfiles reales, cédula única, alta exclusiva de médicos/administradores por administrador.
+- [x] Formularios públicos y administrativos completos, listas de días y horarios, mensajes de éxito y error.
+- [x] Ingreso por correo o documento, permisos por rol, cuenta administradora inicial.
+- [x] Crear cuenta admin de Lindsey Acourtt (datos dados por la usuaria).
+- [x] Editar usuarios y actualizar contraseñas desde el panel admin.
+- [x] CA-06: calendario con día actual, días con citas marcados, detalle del día seleccionado, tarjetas de resumen.
+- [x] CA-07/CA-08: filtro cruzado médico↔procedimiento, campos faltantes detallados, cancelación solo con +24 h y confirmación, sin doble agendamiento, notificaciones a paciente y médico.
+- [x] CA-09: horarios ocupados no seleccionables, resumen con costo actualizado en vivo, confirmación con mensaje de éxito, cancelar sin guardar.
+- [x] Verificación en navegador del agendamiento: paciente→médico, médico→sí mismo, médico→otro médico; citas leídas en las agendas correspondientes. Administración revisada sin modificar datos.
+- [x] Actualización entre sesiones sin borrar datos: 11 pruebas pasan; lectura autenticada comprobada al volver a la página y cada 15 segundos.
+- [x] Mostrar pacientes y procedimientos al programar como médico; lista de médicos bloqueada sin procedimiento o sin médicos asignados, comprobado con sesión médica.
+- [x] Permitir al médico programar para sí mismo o para otro médico; citas visibles al paciente y al médico asignado, comprobado con sesiones reales y sin borrar datos.

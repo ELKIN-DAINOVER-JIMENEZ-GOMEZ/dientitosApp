@@ -1,0 +1,48 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1794150467913,
+      "tag": "0000_attach_profile_trigger",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794153059239,
+      "tag": "0001_add_profile_especialidad",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794157320398,
+      "tag": "0002_add_profile_procedimientos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794159927254,
+      "tag": "0003_doctor_roles_visible",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794160449285,
+      "tag": "0004_citas_y_procedimientos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794161687113,
+      "tag": "0005_doctor_patient_visibility_and_booking",
+      "breakpoints": true
+    }
+  ]
+}

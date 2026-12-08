@@ -1,0 +1,1 @@
+CREATE POLICY doctor_roles_visible ON public.user_roles FOR SELECT TO authenticated USING (role = 'medico'::app_role);
