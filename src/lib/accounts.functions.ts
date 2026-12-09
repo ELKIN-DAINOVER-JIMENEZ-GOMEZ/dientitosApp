@@ -14,7 +14,18 @@ function publicClient(url: string, key: string) {
   } } });
 }
 
-export const registerPatient = createServerFn({ method: "POST" }).inputValidator((v: unknown) => v).handler(async ({ data }): Promise<AccountResult> => {
+function mensajeRegistroDesdeSupabase(code?: string, message?: string) {
+  if (code === "user_already_exists" || code === "email_exists") return "Ya existe una cuenta con ese correo.";
+  if (code === "signup_disabled") return "El registro está deshabilitado en Supabase. Activa Email sign-ups en Authentication > Sign In / Providers.";
+  if (code === "email_address_invalid") return "El correo ingresado no es válido.";
+  if (code === "email_not_confirmed") return "Debes confirmar tu correo antes de iniciar sesión.";
+  if (code === "over_email_send_rate_limit") return "Se alcanzó el límite de envío de correos. Intenta de nuevo en unos minutos.";
+  if (code === "request_timeout") return "La solicitud tardó demasiado. Intenta nuevamente.";
+  if (process.env["NODE_ENV"] !== "production" && message) return `No se pudo completar el registro: ${message}`;
+  return errorInesperado();
+}
+
+export const registerPatient = createServerFn({ method: "POST" }).validator((v: unknown) => v).handler(async ({ data }): Promise<AccountResult> => {
   const parsed = registroSchema.safeParse(data);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Revisa los datos.", fields: fieldsFromError(parsed.error) };
   try {
@@ -34,13 +45,13 @@ export const registerPatient = createServerFn({ method: "POST" }).inputValidator
     const origin = getRequestHeader("origin");
     const { data: signup, error } = await client.auth.signUp({ email: correo, password, options: { data: { nombre, documento, celular }, ...(origin ? { emailRedirectTo: origin } : {}) } });
     if (error?.code === "weak_password") return { ok: false, error: `${PASSWORD_REQUISITOS} Evita contraseñas comunes o fáciles de adivinar.`, fields: { password: `${PASSWORD_REQUISITOS} Evita contraseñas comunes o fáciles de adivinar.` } };
-    if (error) return { ok: false, error: error.code === "user_already_exists" ? "Ya existe una cuenta con ese correo." : errorInesperado() };
+    if (error) return { ok: false, error: mensajeRegistroDesdeSupabase(error.code, error.message), ...(error.code === "user_already_exists" || error.code === "email_exists" ? { fields: { correo: "Ya existe una cuenta con ese correo." } } : {}) };
     if (signup.user?.identities?.length === 0) return { ok: false, error: "Ya existe una cuenta con ese correo." };
     return { ok: true, confirmar: !signup.session };
   } catch { return { ok: false, error: errorInesperado() }; }
 });
 
-export const signInAccount = createServerFn({ method: "POST" }).inputValidator((v: unknown) => v).handler(async ({ data }) => {
+export const signInAccount = createServerFn({ method: "POST" }).validator((v: unknown) => v).handler(async ({ data }) => {
   const parsed = loginSchema.safeParse(data);
   if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Revisa los datos." };
   const wrong = { ok: false as const, error: "Credenciales incorrectas. Revisa tus datos e intenta de nuevo." };
@@ -67,7 +78,7 @@ export const signInAccount = createServerFn({ method: "POST" }).inputValidator((
   } catch { return { ok: false as const, error: errorInesperado(parsed.data.rol === "admin") }; }
 });
 
-export const createAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => v).handler(async ({ data, context }): Promise<AccountResult> => {
+export const createAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).validator((v: unknown) => v).handler(async ({ data, context }): Promise<AccountResult> => {
   const { data: permitted } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!permitted) return { ok: false, error: "Solo un administrador puede crear cuentas." };
   const parsed = cuentaSchema.safeParse(data);
@@ -88,7 +99,7 @@ export const createAccount = createServerFn({ method: "POST" }).middleware([requ
 });
 
 const texto = (max: number) => z.string().trim().min(1, "Este campo es requerido.").max(max);
-export const modifyAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid(), patch: z.object({ nombre: registroSchema.shape.nombre.optional(), documento: registroSchema.shape.documento.optional(), correo: registroSchema.shape.correo.optional(), celular: registroSchema.shape.celular.optional(), rol: z.enum(["paciente", "medico", "admin"]).optional(), activo: z.boolean().optional(), notifCorreo: z.boolean().optional(), notifSms: z.boolean().optional(), especialidad: texto(60).optional(), dias: texto(60).optional(), horario: texto(60).optional(), password: passwordSchema.optional(), procedimientos: z.array(z.string().max(40)).max(50).optional() }).strict() })).handler(async ({ data, context }): Promise<AccountResult> => {
+export const modifyAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).validator(z.object({ id: z.string().uuid(), patch: z.object({ nombre: registroSchema.shape.nombre.optional(), documento: registroSchema.shape.documento.optional(), correo: registroSchema.shape.correo.optional(), celular: registroSchema.shape.celular.optional(), rol: z.enum(["paciente", "medico", "admin"]).optional(), activo: z.boolean().optional(), notifCorreo: z.boolean().optional(), notifSms: z.boolean().optional(), especialidad: texto(60).optional(), dias: texto(60).optional(), horario: texto(60).optional(), password: passwordSchema.optional(), procedimientos: z.array(z.string().max(40)).max(50).optional() }).strict() })).handler(async ({ data, context }): Promise<AccountResult> => {
   const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   const p = data.patch;
   const adminOnly = [p.activo, p.dias, p.horario, p.especialidad, p.documento, p.correo, p.rol, p.password, p.procedimientos].some(v => v !== undefined);
@@ -124,7 +135,7 @@ export const modifyAccount = createServerFn({ method: "POST" }).middleware([requ
     return error ? { ok: false, error: errorInesperado(!!isAdmin) } : { ok: true };
   } catch { return { ok: false, error: errorInesperado(!!isAdmin) }; }
 });
-export const deleteAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }): Promise<AccountResult> => {
+export const deleteAccount = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).validator(z.object({ id: z.string().uuid() })).handler(async ({ data, context }): Promise<AccountResult> => {
   const { data: permitted } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!permitted || data.id === context.userId) return { ok: false, error: "No tienes permiso para eliminar esta cuenta." };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
