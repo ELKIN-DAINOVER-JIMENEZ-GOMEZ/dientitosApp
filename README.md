@@ -1,7 +1,5 @@
 # Welcome to Dientitos app
 
-This project was built with [Lovable](https://lovable.dev).
-
 
 
 ## Development
