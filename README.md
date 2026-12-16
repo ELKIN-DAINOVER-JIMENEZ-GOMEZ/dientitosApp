@@ -1,5 +1,16 @@
 # Dientitos App
 
+
+## Trabajos anteriories
+
+[02. Actividad 2 - Documento de formulación del proyecto.pdf](https://github.com/user-attachments/files/36469146/02.Actividad.2.-.Documento.de.formulacion.del.proyecto.3.pdf)
+
+[Actividad 4 - Diseño del prototipo.pdf](https://github.com/user-attachments/files/36469180/Actividad.4.-.Diseno.del.prototipo.1.pdf)
+
+[Actividad 6 - Entrega final del proyecto.pdf](https://github.com/user-attachments/files/36469196/Actividad.6.-.Entrega.final.del.proyecto.1.1.pdf)
+
+
+
 ## Instalación y despliegue
 
 ### Tecnologías y herramientas utilizadas
